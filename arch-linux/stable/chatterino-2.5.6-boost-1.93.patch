@@ -1,0 +1,48 @@
+From: pajlada <rasmus.karlsson@pajlada.com>
+Date: Mon, 28 Dec 2026 10:19:52 +0100
+Subject: Chatterino v2.5.6: fix boost 1.93 build
+
+Linking to boost json failed due to its new dependency of charconv.
+with this change we optionally link to charconv if boost is 1.93 or
+later
+
+Cherry-picked from https://github.com/Chatterino/chatterino2/pull/7491
+
+Reviewed-by: Nerixyz <nerixdev@outlook.de>
+---
+ lib/twitch-eventsub-ws/CMakeLists.txt     |  2 +-
+ lib/twitch-eventsub-ws/src/CMakeLists.txt |  8 +++++
+ 3 files changed, 44 insertions(+), 3 deletions(-)
+
+diff --git a/lib/twitch-eventsub-ws/CMakeLists.txt b/lib/twitch-eventsub-ws/CMakeLists.txt
+index 8189a5edc67..34a2caa67db 100644
+--- a/lib/twitch-eventsub-ws/CMakeLists.txt
++++ b/lib/twitch-eventsub-ws/CMakeLists.txt
+@@ -9,7 +9,7 @@ list(APPEND CMAKE_MODULE_PATH
+ project(twitch-eventsub-ws VERSION 0.1.0)
+ 
+ # Find boost on the system
+-find_package(Boost REQUIRED CONFIG OPTIONAL_COMPONENTS json)
++find_package(Boost REQUIRED CONFIG OPTIONAL_COMPONENTS json charconv)
+ 
+ # Find OpenSSL on the system
+ find_package(OpenSSL REQUIRED)
+diff --git a/lib/twitch-eventsub-ws/src/CMakeLists.txt b/lib/twitch-eventsub-ws/src/CMakeLists.txt
+index b426151070a..0659c4ec17c 100644
+--- a/lib/twitch-eventsub-ws/src/CMakeLists.txt
++++ b/lib/twitch-eventsub-ws/src/CMakeLists.txt
+@@ -64,6 +64,14 @@ target_link_libraries(${PROJECT_NAME}
+         OpenSSL::Crypto
+         )
+ 
++if("${Boost_VERSION_MAJOR}.${Boost_VERSION_MINOR}.${Boost_VERSION_PATCH}" VERSION_GREATER_EQUAL "1.93.0")
++    # Boost 1.93.0's Json library depends on Boost.Charconv
++    target_link_libraries(${PROJECT_NAME}
++        PUBLIC
++        Boost::charconv
++        )
++endif()
++
+ target_compile_definitions(${PROJECT_NAME} PUBLIC
+     $<$<AND:$<BOOL:${MSVC}>,$<NOT:$<BOOL:${VCPKG_TARGET_TRIPLET}>>>:BOOST_JSON_NO_LIB>
+     $<$<BOOL:${WIN32}>:_WIN32_WINNT=0x0A00> # Windows 10
