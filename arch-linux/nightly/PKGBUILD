@@ -68,6 +68,7 @@ build() {
         -DCHATTERINO_UPDATER=Off \
         -DSKIP_JSON_GENERATION=On \
         -DCHATTERINO_SPELLCHECK=On \
+        -DBoost_USE_STATIC_LIBS=Off \
         -B "${srcdir}/build" \
         "${srcdir}/chatterino2"
     cmake --build "${srcdir}/build"
