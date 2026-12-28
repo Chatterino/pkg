@@ -8,8 +8,8 @@ url=https://chatterino.com
 license=('MIT')
 depends=('qt6-base' 'qt6-tools' 'boost-libs' 'openssl' 'qt6-imageformats' 'qtkeychain-qt6' 'qt6-svg' 'libnotify' 'hunspell')
 makedepends=('git' 'boost' 'cmake' 'ninja')
-source=("git+https://github.com/Chatterino/chatterino2#tag=${CHATTERINO_TAG}")
-sha256sums=('SKIP')
+source=("git+https://github.com/Chatterino/chatterino2#tag=${CHATTERINO_TAG}" "chatterino-2.5.6-boost-1.93.patch")
+sha256sums=('SKIP' '9ed662f86e5011e9010f6f90bd224842810b671591bfcad37b264935c32e5930')
 
 prepare () {
     if [ -z "$CHATTERINO_TAG" ]; then
@@ -18,6 +18,8 @@ prepare () {
     fi
     # lazy
     git -C "${srcdir}/chatterino2" submodule update --init --recursive
+
+    patch -d "${srcdir}/chatterino2" -Np1 -i ../chatterino-2.5.6-boost-1.93.patch
 }
 
 build() {
